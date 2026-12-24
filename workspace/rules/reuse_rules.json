@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "title": "每日诗词 选题与复用规则（台账 v2）",
+  "updated": "2026-12-21",
+  "restored_from": "豆包记忆 2026-12-09/12-10 规则记录（原文件在旧 PC 丢失后按记忆重建）",
+  "slots": ["0500", "0800", "1600", "1900", "2100"],
+  "slot_times": {
+    "0500": "05:00",
+    "0800": "08:00",
+    "1600": "16:00",
+    "1900": "19:00",
+    "2100": "21:00"
+  },
+  "questions_per_video": 10,
+  "difficulty_quota": {"1": 2, "2": 5, "3": 3},
+  "difficulty_order": "1,1,2,2,2,2,2,3,3,3",
+  "first_question_difficulty": 1,
+  "cooldown": {
+    "item_days": 45,
+    "item_max_uses_180d": 3,
+    "poem_days": 0,
+    "poem_soft_avoid_days": 7,
+    "poem_target_days": 21
+  },
+  "similarity": {
+    "same_day_overlap": 0,
+    "pair_max_shared_within_7d": 1,
+    "jaccard_30d_max": 0.25,
+    "episode_hash_unique": true,
+    "window_pair_days": 7,
+    "window_jaccard_days": 30
+  },
+  "video_uniqueness": ["first", "ans", "source", "full"],
+  "letters": {"counts": [3, 3, 2, 2], "max_consecutive": 1},
+  "options": {
+    "count": 4,
+    "prevent_leak": true,
+    "forbid_other_question_lines": true,
+    "similar_length_preferred": true
+  },
+  "cleanup": {"published_retention_hours": 72},
+  "bank_expansion_target": 2250
+}

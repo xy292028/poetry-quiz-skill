@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>古诗词快问快答：从 0 到全自动发布 · 开源 Skill 保姆级教程</title>
+<style>
+  :root{
+    --paper:#f5efe3; --card:#fffdf8; --ink:#2b2119; --muted:#6d5f50;
+    --red:#a51f15; --red-dark:#7d150e; --gold:#b9862a; --gold-soft:#f3e2bd;
+    --line:#e4d8c2; --code-bg:#1f1a15; --code-ink:#f3e7d0;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    line-height:1.85;font-size:17px}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 80px}
+  .paper{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 10px 40px rgba(70,40,10,.08);overflow:hidden}
+  .hero{padding:0 0 8px}
+  .hero img{width:100%;display:block}
+  .hero-body{padding:22px 44px 8px}
+  .kicker{display:inline-block;background:#fbeed4;color:var(--red-dark);border:1px solid #e7c987;
+    padding:3px 14px;border-radius:999px;font-size:13.5px;font-weight:700;letter-spacing:.5px}
+  h1{font-family:"Noto Serif SC","Songti SC","STZhongsong","SimSun",serif;
+    font-size:38px;line-height:1.35;margin:14px 0 8px;color:#231710}
+  h1 .hl{color:var(--red)}
+  .sub{font-size:18px;color:var(--muted);margin:0 0 16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+  .chip{background:#fff6e3;border:1px solid #ecd7a6;color:#7a5513;font-size:14px;font-weight:600;
+    padding:4px 12px;border-radius:999px}
+  .chip.red{background:#fdeeea;border-color:#efc3b8;color:#8f2216}
+  .note{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:16px}
+  section{padding:8px 44px 30px}
+  h2{font-family:"Noto Serif SC","Songti SC","STZhongsong","SimSun",serif;
+    font-size:28px;margin:40px 0 14px;padding-bottom:10px;border-bottom:2px solid #eadcc2;color:#241812;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  h2 .no{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;
+    background:linear-gradient(135deg,#b3261a,#7d150e);color:#ffd98a;border-radius:12px;
+    font-size:19px;font-family:Georgia,serif;letter-spacing:1px}
+  h3{font-size:21px;margin:28px 0 8px;color:#7d150e}
+  p{margin:10px 0}
+  ul,ol{padding-left:1.4em;margin:8px 0}
+  li{margin:5px 0}
+  a{color:#9a3a12}
+  strong{color:#1d130d}
+  figure{margin:18px 0}
+  figure img{width:100%;display:block;border-radius:12px;border:1px solid #e3d6bd;background:#fff}
+  figcaption{font-size:13.5px;color:var(--muted);margin-top:7px;text-align:center}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media (max-width:760px){.two,.three{grid-template-columns:1fr}.hero-body,section{padding-left:20px;padding-right:20px}h1{font-size:30px}}
+  .callout{border-radius:12px;padding:14px 18px;margin:16px 0;font-size:16px}
+  .callout.tip{background:#fdf5e3;border-left:5px solid var(--gold)}
+  .callout.warn{background:#fdeeea;border-left:5px solid var(--red)}
+  .callout.plain{background:#f7f3ea;border:1px solid var(--line)}
+  .callout .t{font-weight:800;margin-right:6px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15.5px;background:#fffdf9}
+  th,td{border:1px solid #e6d9c1;padding:9px 11px;vertical-align:top;text-align:left}
+  th{background:#f6ead1;color:#5c3d0d;font-weight:700}
+  code{font-family:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;font-size:14.5px;
+    background:#f4ecdc;border:1px solid #e9dcc3;border-radius:6px;padding:1px 6px;color:#6a3108}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow:auto;
+    font-family:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;font-size:14.5px;line-height:1.7;
+    border:1px solid #3a2f22}
+  pre code{background:transparent;border:none;padding:0;color:inherit;font-size:inherit}
+  .toc{background:#fbf6ea;border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin:18px 0 4px}
+  .toc b{display:block;margin-bottom:6px;color:#7d150e}
+  .toc ol{columns:2;column-gap:32px;margin:4px 0 0}
+  @media (max-width:760px){.toc ol{columns:1}}
+  .toc a{text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+  @media (max-width:760px){.kpi{grid-template-columns:1fr 1fr}}
+  .kpi .box{background:linear-gradient(180deg,#fff8e8,#fdf0d3);border:1px solid #e7cf9b;border-radius:12px;
+    padding:14px 12px;text-align:center}
+  .kpi .num{font-size:26px;font-weight:800;color:var(--red);line-height:1.25}
+  .kpi .lab{font-size:13.5px;color:var(--muted)}
+  .steps{counter-reset:s;list-style:none;padding-left:0}
+  .steps > li{position:relative;padding:2px 0 14px 52px;margin:0}
+  .steps > li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;
+    width:34px;height:34px;border-radius:50%;background:#f7e3b8;border:2px solid #d9ae52;
+    color:#7d150e;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .tag{display:inline-block;background:#f6ead1;border:1px solid #e2c88e;color:#6b470d;border-radius:6px;
+    padding:1px 8px;font-size:13.5px;margin:2px 0}
+  .footer{padding:22px 44px 36px;border-top:1px solid var(--line);background:#faf4e8;color:var(--muted);font-size:14px}
+  .footer b{color:#5f440e}
+  .hr{height:1px;background:linear-gradient(90deg,transparent,#d9c39a,transparent);margin:26px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="paper">
+
+  <!-- ============ HERO ============ -->
+  <div class="hero">
+    <img src="tutorial-assets/cover-16x9.png" alt="古诗词快问快答 从 0 到全自动发布 教程封面">
+    <div class="hero-body">
+      <span class="kicker">开源 Skill · 保姆级教程 · 从 0 到全自动发布</span>
+      <h1>古诗词快问快答：<span class="hl">0 算力</span>、0 出镜、0 剪辑，<br>把视频号副业做成一条自动流水线</h1>
+      <p class="sub">每天 5 条 1920×1080 成片自动出，5 个档位定时发布到视频号；Codex、豆包工作、DeepSeek V4.1 Flash 等智能体都能跑。</p>
+      <div class="chips">
+        <span class="chip red">实测单日最高 ¥272.91</span>
+        <span class="chip">10 题四选一 · 3 秒倒计时</span>
+        <span class="chip">约 2 分 25 秒 / 条</span>
+        <span class="chip">Edge TTS 免费配音</span>
+        <span class="chip">评论区广告分成</span>
+      </div>
+      <p class="note">说明：本文中的收益、播放、点赞截图均为账号实拍截图；收益因账号、内容、平台政策而异，不构成收益承诺。教程配套 Skill 已在 GitHub 开源（见文末）。</p>
+
+      <div class="toc">
+        <b>目录</b>
+        <ol>
+          <li><a href="#s1">先看结果：这个赛道跑得通吗</a></li>
+          <li><a href="#s2">它到底是什么：一条视频长什么样</a></li>
+          <li><a href="#s3">开工前准备清单</a></li>
+          <li><a href="#s4">第 1 步：注册视频号 &amp; 开通分成</a></li>
+          <li><a href="#s5">第 2 步：装好电脑环境</a></li>
+          <li><a href="#s6">第 3 步：下载并安装 Skill</a></li>
+          <li><a href="#s7">第 4 步：换一张自己的 AI 背景图</a></li>
+          <li><a href="#s8">第 5 步：改配置 config</a></li>
+          <li><a href="#s9">第 6 步：每天自动生产 5 条</a></li>
+          <li><a href="#s10">第 7 步：每天登录视频号，5 档定时发布</a></li>
+          <li><a href="#s11">每天的时间表（照抄就行）</a></li>
+          <li><a href="#s12">维护：题库、清理、补题</a></li>
+          <li><a href="#s13">为什么说基本不花算力</a></li>
+          <li><a href="#s14">常见问题 FAQ</a></li>
+          <li><a href="#s15">7 天冷启动 &amp; 开源仓库</a></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 01 ============ -->
+  <section id="s1">
+    <h2><span class="no">01</span>先看结果：这个赛道跑得通吗</h2>
+    <p>先不讲工具，直接上截图。这是我们自己账号跑出来的收益明细——<strong>视频号创作分成计划</strong>，纯原创内容 + 评论区广告分成，不需要带货、不需要出镜。</p>
+
+    <div class="two">
+      <figure>
+        <img src="tutorial-assets/shot-01-earnings.png" alt="12月16日至22日 预期收益明细">
+        <figcaption>12 月 16 日–22 日 预期收益明细（实拍）</figcaption>
+      </figure>
+      <figure>
+        <img src="tutorial-assets/shot-05-earnings2.png" alt="12月15日至18日 预期收益明细">
+        <figcaption>12 月 15 日–18 日 部分明细（实拍）</figcaption>
+      </figure>
+    </div>
+
+    <div class="kpi">
+      <div class="box"><div class="num">¥1,493.93</div><div class="lab">12/15–12/22 八天合计（预期收益）</div></div>
+      <div class="box"><div class="num">¥186.74</div><div class="lab">八天日均</div></div>
+      <div class="box"><div class="num">¥272.91</div><div class="lab">单日最高（12/17）</div></div>
+      <div class="box"><div class="num">¥82.90</div><div class="lab">单日最低（12/15）</div></div>
+    </div>
+
+    <p>再看播放。同一套题型，有的期能跑到 1.1 万播放，有的几百——这是正常波动；关键是<strong>一天 5 条、条条 0 成本</strong>，用数量去撞概率。</p>
+
+    <div class="three">
+      <figure>
+        <img src="tutorial-assets/shot-02-more-videos.png" alt="更多视频列表与播放数据">
+        <figcaption>「更多视频」列表：单期最高 1.1 万播放</figcaption>
+      </figure>
+      <figure>
+        <img src="tutorial-assets/shot-03-video-detail.png" alt="视频详情：6816 赞、2025 转发">
+        <figcaption>单条详情：6816 赞 / 2025 转发 / 2409 收藏</figcaption>
+      </figure>
+      <figure>
+        <img src="tutorial-assets/shot-04-play-screen.png" alt="10 道古诗词快问快答 播放界面">
+        <figcaption>2 分 25 秒 / 2790 赞 / 1742 转发</figcaption>
+      </figure>
+    </div>
+
+    <h3>这门生意到底是怎么赚钱的</h3>
+    <ul>
+      <li><strong>平台</strong>：微信视频号。</li>
+      <li><strong>变现方式</strong>：开通「创作分成计划」，发布时声明原创，视频评论区/主页展示广告，按曝光与互动分成（预期收益按天结算）。</li>
+      <li><strong>开通门槛</strong>：有效关注人数 ≥ 100、账号内容符合规范、中国大陆实名；目前是<strong>分批邀请制</strong>，入口在「微信 → 发现 → 视频号 → 右上角人像 → 创作者中心 → 创作者服务 → 创作分成计划」。</li>
+      <li><strong>内容形式</strong>：古诗词快问快答——10 道四选一接龙题、3 秒倒计时、答对红字绿勾 + 金色答案，天然适合中老年、家长、学生群体，评论区互动率高。</li>
+    </ul>
+    <div class="callout tip"><span class="t">为什么要做成自动化？</span>一条视频 2 分 25 秒、10 道题，人工写题、配音、剪辑一条至少 1 小时；一天 5 条就是 5 小时。做成 Skill 之后，电脑每晚自动出片，白天只负责点一下发布。</div>
+  </section>
+
+  <!-- ============ 02 ============ -->
+  <section id="s2">
+    <h2><span class="no">02</span>它到底是什么：一条视频长什么样</h2>
+    <p>成品是 1920×1080、30fps、H.264 + AAC 的 16:9 横版视频，时长约 2 分 25 秒–2 分 30 秒。固定版式：</p>
+    <figure>
+      <img src="tutorial-assets/frame-question.png" alt="古诗词快问快答 第一题画面">
+      <figcaption>成片画面（第 1 秒题目帧）：红金宫顶背景 + 金色题目 + 四个白色选项 + 底部三星</figcaption>
+    </figure>
+    <ul>
+      <li><strong>10 道题</strong>，四选一，按「1,1,2,2,2,2,2,3,3,3」由易到难；第一题一定是国民级名句，保证路人也能答对。</li>
+      <li><strong>3 秒圆环倒计时</strong>（带三声滴答），答对的红字 + 绿勾，金色显示正确答案。</li>
+      <li><strong>配音</strong>：微软 Edge 免费 TTS，默认 <code>zh-CN-XiaoxiaoNeural</code>，语速 +2%。</li>
+      <li><strong>BGM</strong>：固定一首，按视频长度循环/裁剪，压低在配音下面。</li>
+      <li><strong>固定上传标题</strong>：<code>古诗词快问快答，看看你能答对几道#诗词</code>（<code>#诗词</code> 作为话题标签）。</li>
+    </ul>
+
+    <h3>包里有两个 Skill + 一个工作目录</h3>
+    <table>
+      <tr><th>目录</th><th>作用</th></tr>
+      <tr><td><code>skills/poetry-quiz-video</code></td><td>Skill ①：组题 → TTS 配音 → 混音 → 渲染 1920×1080 成片（<code>build_all.py</code> / <code>generate_tts.py</code> / <code>build_audio.py</code> / <code>render_video.py</code>）</td></tr>
+      <tr><td><code>skills/poetry-quiz-publish</code></td><td>Skill ②：视频号发布（<code>queue_tool.py</code> 选条与回写、<code>serve_video.py</code> 本地视频服务、页面操作配方与踩坑表）</td></tr>
+      <tr><td><code>workspace/</code></td><td>工作目录：<code>config_template.json</code> 配置、<code>bank/poem_bank.json</code> 起始题库 417 条、<code>rules/</code> 选题复用规则、<code>state/used.json</code> 台账、<code>背景音乐/bgm.mp3</code>、<code>scripts/daily_build.py</code> 一键出片</td></tr>
+    </table>
+    <p>每天跑完会在 <code>workspace/&lt;日期&gt;/</code> 生成：<code>0500.mp4 … 2100.mp4</code> 五条成片、<code>video_&lt;档位&gt;/</code> 工程目录、<code>publish_queue.json</code> 发布队列。</p>
+  </section>
+
+  <!-- ============ 03 ============ -->
+  <section id="s3">
+    <h2><span class="no">03</span>开工前准备清单</h2>
+    <table>
+      <tr><th>项目</th><th>要求</th><th>说明</th></tr>
+      <tr><td>电脑</td><td>Windows 10/11（macOS、Linux 也可）</td><td>出片在本地跑，普通办公本就行</td></tr>
+      <tr><td>Python</td><td>3.10 及以上</td><td>官网安装包，记得勾选「Add python.exe to PATH」</td></tr>
+      <tr><td>ffmpeg</td><td>带 ffprobe，加入 PATH 或在配置里写绝对路径</td><td>渲染 &amp; 混音用</td></tr>
+      <tr><td>Python 包</td><td><code>edge-tts</code>、<code>numpy</code>、<code>pillow</code></td><td>一条 pip 命令装好</td></tr>
+      <tr><td>智能体</td><td>豆包工作 / Codex / 任意支持 Skills 的 Agent</td><td>只负责「看指令 + 点页面」，模型用轻量的即可（DeepSeek V4.1 Flash 这类完全够）</td></tr>
+      <tr><td>视频号</td><td>一个微信号，完成实名、绑定微信支付</td><td>注册方法见下一节</td></tr>
+      <tr><td>网络</td><td>能访问 Edge TTS 在线服务</td><td>外网不通时配音会重试失败</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ 04 ============ -->
+  <section id="s4">
+    <h2><span class="no">04</span>第 1 步：注册视频号 &amp; 开通分成</h2>
+    <ol class="steps">
+      <li><strong>打开入口</strong>：微信 →「发现」→「视频号」→ 右上角人像图标 → 点「发表视频」（首次会提示创建视频号）。</li>
+      <li><strong>起名 &amp; 头像简介</strong>：定位「古诗词 / 语文 / 文化」，昵称带「诗词、飞花令、国学」等词，简介写「每天 5 条古诗词快问快答，看看你能答对几道」。</li>
+      <li><strong>实名 + 微信支付</strong>：分成收益要打到微信零钱，必须完成微信支付实名（身份证）。</li>
+      <li><strong>每天发、先攒 100 粉</strong>：有效关注人数 ≥ 100 是「创作分成计划」的硬门槛；日更 5 条 + 标题带话题 <code>#诗词</code>，在评论区问一句「你能答对几道？」带互动。</li>
+      <li><strong>开通「创作分成计划」</strong>：入口在微信 → 视频号 → 右上角人像 → 创作者中心 → 创作者服务 → 创作分成计划。满足条件后官方会<strong>自动邀请你开通</strong>，收到「视频号团队」私信或入口出现时点击开通即可；若所有条件都满足了，却一直提示「内容不符合规范」或「流量曝光不足」，可以<strong>手动申请</strong>——没有大爆款的话建议稳定更新 7 天或 10 天后再申请，更容易通过，申诉理由写：<strong>「我的曝光与有效粉丝已经满足条件，为何还没有可以开通创作者分成计划」</strong>。</li>
+      <li><strong>每次发布都勾「声明原创」</strong>：分成只对声明原创的视频生效；在本 Skill 的发布流程里已默认自动勾选。</li>
+    </ol>
+    <div class="callout warn"><span class="t">注意</span>「创作分成计划」只对中国大陆用户开放，且要符合内容规范；非原创、搬运、低质内容会被取消权益。本流程的题目全部来自题库原创组题，成片由脚本生成，天然是原创。</div>
+  </section>
+
+  <!-- ============ 05 ============ -->
+  <section id="s5">
+    <h2><span class="no">05</span>第 2 步：装好电脑环境</h2>
+    <h3>1）装 Python</h3>
+    <p>到 python.org 下载 3.10 以上版本，安装时<strong>务必勾选 Add python.exe to PATH</strong>。装完打开 PowerShell / 终端验证：</p>
+<pre><code>python --version
+pip install edge-tts numpy pillow</code></pre>
+
+    <h3>2）装 ffmpeg</h3>
+    <p>Windows 最简单：</p>
+<pre><code>winget install --id Gyan.FFmpeg -e</code></pre>
+    <p>装完验证：<code>ffmpeg -version</code> 能打印版本即可。如果不想加 PATH，也可以把 <code>ffmpeg.exe</code> 和 <code>ffprobe.exe</code> 的绝对路径填进后面的 <code>config_template.json</code>。</p>
+  </section>
+
+  <!-- ============ 06 ============ -->
+  <section id="s6">
+    <h2><span class="no">06</span>第 3 步：下载并安装 Skill</h2>
+    <p>开源仓库：<strong><a href="https://github.com/AXY1029/poetry-quiz-skill">github.com/AXY1029/poetry-quiz-skill</a></strong>（点 Code → Download ZIP，或 <code>git clone</code>）。解压到任意目录，例如 <code>D:\每日诗词-skill包\</code>。</p>
+<pre><code>D:\每日诗词-skill包\
+├── README.md
+├── skills\
+│   ├── poetry-quiz-video\      ← Skill ① 出片
+│   └── poetry-quiz-publish\    ← Skill ② 发布
+└── workspace\                  ← 题库 / 配置 / 台账 / 出片目录</code></pre>
+
+    <h3>把两个 Skill 装进你的智能体</h3>
+    <ul>
+      <li><strong>豆包工作</strong>：把 <code>skills\poetry-quiz-video</code> 和 <code>skills\poetry-quiz-publish</code> 两个文件夹，复制到豆包工作的 user skills 目录（一般是<br><code>…\DoubaoWork\User Data\Default\.doubaowork\agent_mode\workspace\.user_skills\</code>）。</li>
+      <li><strong>Codex / Claude Code / 其他 Agent</strong>：把这两个文件夹放进它的 skills 目录；或者不装，直接在对话里告诉它「按 <code>D:\每日诗词-skill包\skills\poetry-quiz-video\SKILL.md</code> 的流程来做」。</li>
+      <li>不装也能用：<code>daily_build.py</code> 会自动找同包的 <code>skills\poetry-quiz-video</code>，<code>queue_tool.py</code> 会自动识别同包的 <code>workspace\</code>。</li>
+    </ul>
+    <div class="callout tip"><span class="t">保持结构</span><code>skills\</code> 和 <code>workspace\</code> 要在同一级目录下；移动了整个包也没关系，只要同级即可（或用 <code>--skill</code> / <code>--root</code> 参数指定）。</div>
+  </section>
+
+  <!-- ============ 07 ============ -->
+  <section id="s7">
+    <h2><span class="no">07</span>第 4 步：换一张自己的 AI 背景图（强烈建议）</h2>
+    <p>包里自带一张红金宫顶背景图（下图）。如果所有人都不换，发出去的视频长得一模一样，容易被判同质化。<strong>建议开工第一件事：让 AI 给你生成一张专属 16:9 背景，同名替换掉它。</strong></p>
+    <figure>
+      <img src="tutorial-assets/bg-bundled.png" alt="Skill 自带的红金宫顶背景图">
+      <figcaption>包里自带的背景图 <code>assets/backgrounds/newyear_study_16x9.png</code>（16:9）</figcaption>
+    </figure>
+
+    <h3>把这段提示词丢给任意生图工具</h3>
+<pre><code>生成一张 16:9 横版的古诗词答题视频背景图：
+中国古典风格，红金配色，古建筑宫殿屋檐 / 祥云 / 远山，
+画面中央大面积偏暗、干净、没有细节，方便叠加题目文字；
+不要出现任何文字、数字、字母、logo、水印、人物；
+高清，对称构图，氛围大气庄重。</code></pre>
+    <p>也可以换风格：青绿山水、水墨江南、月夜竹林、故宫雪景——只要满足「16:9、中央暗而干净、无文字水印」就行。</p>
+
+    <h3>替换 &amp; 检查</h3>
+    <ol>
+      <li>把生成的图命名为 <code>newyear_study_16x9.png</code>，覆盖 <code>skills\poetry-quiz-video\assets\backgrounds\newyear_study_16x9.png</code>。</li>
+      <li>随便出一期看效果（或直接跑后面的 <code>daily_build.py</code>），检查题目、选项、答案是否清晰可读。</li>
+      <li>如果字看不清，只调 <code>config_template.json</code> 里 <code>background</code> 这几项，别动版式坐标：
+        <span class="pill-row">
+          <span class="tag">brightness</span><span class="tag">contrast</span><span class="tag">color</span>
+          <span class="tag">text_panel_opacity</span><span class="tag">answer_panel_opacity</span>
+          <span class="tag">top_gradient_opacity</span><span class="tag">bottom_gradient_opacity</span>
+        </span>
+      </li>
+    </ol>
+    <div class="callout warn"><span class="t">红线</span>一个视频只用一张背景图；不要加作者水印、logo、额外片头卡；不要拉伸 3:2 的图硬凑 16:9，要直接生成 16:9。</div>
+  </section>
+
+  <!-- ============ 08 ============ -->
+  <section id="s8">
+    <h2><span class="no">08</span>第 5 步：改配置 <code>config_template.json</code></h2>
+    <p>打开 <code>workspace\config_template.json</code>，一般只改这几项，其余保持默认：</p>
+    <table>
+      <tr><th>字段</th><th>出厂值</th><th>怎么改</th></tr>
+      <tr><td><code>publish_title</code></td><td>古诗词快问快答，看看你能答对几道#诗词</td><td>想换标题改这里，<strong>保留 <code>#诗词</code> 话题写法</strong></td></tr>
+      <tr><td><code>bgm_path</code></td><td>背景音乐/bgm.mp3</td><td>换成你有权使用的固定 BGM（相对路径按 workspace 解析，也可写绝对路径）</td></tr>
+      <tr><td><code>voice</code> / <code>rate</code></td><td>zh-CN-XiaoxiaoNeural / +2%</td><td>可换 <code>zh-CN-YunxiNeural</code>、<code>zh-CN-XiaoyiNeural</code> 等</td></tr>
+      <tr><td><code>ffmpeg</code> / <code>ffprobe</code></td><td>空</td><td>留空 = 用 PATH 里的；找不到就填 exe 的绝对路径</td></tr>
+      <tr><td><code>font_path</code> / <code>background.path</code></td><td>assets/…</td><td>指向 poetry-quiz-video 自带的字体和背景图，不用改</td></tr>
+    </table>
+    <p>改完先验证组题（不出片、不写文件）：</p>
+<pre><code>python workspace\scripts\daily_build.py --dry-run --date 2026-12-25</code></pre>
+    <p>能打印出 5 组×10 道题、没有报错，就说明配置和题库没问题。</p>
+  </section>
+
+  <!-- ============ 09 ============ -->
+  <section id="s9">
+    <h2><span class="no">09</span>第 6 步：每天自动生产 5 条</h2>
+    <h3>手动跑一次</h3>
+<pre><code>python workspace\scripts\daily_build.py                      # 默认生产“明天”的 5 条
+python workspace\scripts\daily_build.py --date 2026-12-25    # 指定日期
+python workspace\scripts\daily_build.py --only 1900 --force  # 只重做某一档
+python workspace\scripts\daily_build.py --only 1900 --force --skip-tts  # 不改题只重渲</code></pre>
+    <p>产出在 <code>workspace\&lt;日期&gt;\</code>：5 条 mp4（约 15MB / 条）+ <code>publish_queue.json</code>（5 条都是 <code>ready</code>）。<strong>首次出片约 3–6 分钟/条，5 条约 20–30 分钟</strong>（要联网下载 Edge TTS 配音）。</p>
+
+    <h3>让它每天自动跑：在豆包工作建一个定时任务</h3>
+    <ol>
+      <li>打开豆包工作 → 定时任务 → 新建。</li>
+      <li>时间：<strong>每天 22:10</strong>（生产明天的 5 条）。</li>
+      <li>内容（直接抄）：</li>
+    </ol>
+<pre><code>运行 python D:\每日诗词-skill包\workspace\scripts\daily_build.py 生成明天 5 条古诗词快问快答视频（poetry-quiz-video），完成后汇报：日期、5 个文件大小与时长、publish_queue.json 是否 5 条 ready。</code></pre>
+    <p>用 Codex 的话同理：把这句话交给它按 <code>SKILL.md</code> 执行，或用 Windows 任务计划程序在 22:10 直接调用这段 python 命令。</p>
+    <div class="callout tip"><span class="t">小贴士</span>电脑睡眠/关机时定时任务不会跑，晚上让电脑开着就行；也可以设置「唤醒」或改成早上固定时间出当天的。</div>
+  </section>
+
+  <!-- ============ 10 ============ -->
+  <section id="s10">
+    <h2><span class="no">10</span>第 7 步：每天登录视频号，5 档定时发布</h2>
+    <p>发布用第二个 Skill <code>poetry-quiz-publish</code>，<strong>每轮只发 1 条</strong>，五个档位：<strong>05:00 / 08:00 / 16:00 / 19:00 / 21:00</strong>（对应队列里的 <code>0500 / 0800 / 1600 / 1900 / 2100</code>）。</p>
+
+    <h3>每天第一次：确认登录</h3>
+    <ol>
+      <li>打开电脑端视频号助手：<code>https://channels.weixin.qq.com/platform/post/create</code>。</li>
+      <li>如果跳到登录页，就是要扫码了——用微信扫一扫登录（登录态一般能撑约 24 小时，每天第一次发布时大概率要扫一次）。</li>
+      <li>用豆包工作时，Agent 会通过内置浏览器打开页面；需要扫码时会弹窗请你接管。用 Codex / 其他 Agent 就自己打开浏览器扫一下。</li>
+    </ol>
+
+    <h3>到点说一句（或建成 5 个定时任务）</h3>
+<pre><code>按 poetry-quiz-publish 的流程，把今天队列里下一条 ready 视频发布到视频号。</code></pre>
+    <p>建议在豆包工作里建 5 个每天重复的定时任务，时间分别为 <strong>05:00 / 08:00 / 16:00 / 19:00 / 21:00</strong>，内容都是上面这句。不想建任务就每天到点手动说一句，效果一样。</p>
+
+    <h3>Agent 接到指令后会依次做这些事（全自动）</h3>
+    <ol class="steps">
+      <li><strong>选条</strong>：<code>queue_tool.py next --date 今天</code> → 选当前档位或第一条 <code>ready</code>，校验大小与 sha256；没有 ready 就直接汇报结束，不发。</li>
+      <li><strong>起本地视频服务</strong>：<code>serve_video.py &lt;视频绝对路径&gt; --port 8765</code>，让发布页可以读到本地视频。</li>
+      <li><strong>上传</strong>：打开视频号助手发布页 → 自动把 mp4 塞进上传框 → 等到「封面预览」生成完。</li>
+      <li><strong>手动重设两张封面（必做）</strong>：3:4 和 4:3 封面都拖到第 1 秒「题目帧」→ 确认到提示「封面已更新」。<strong>平台自动首帧偶发纯黑，这步绝对不能跳。</strong></li>
+      <li><strong>填标题和选项</strong>：描述框插入 <code>古诗词快问快答，看看你能答对几道#诗词</code>（<code>#诗词</code> 会变成话题标签）；位置选「不显示位置」；勾选「声明原创」并同意原创权益；视频标注选「无需标注」。</li>
+      <li><strong>发表（只点一次）</strong>：点一次「发表」，跳到作品列表。</li>
+      <li><strong>核验</strong>：列表出现标题一致、时间正确的新记录，视频总数 +1，且没有重复记录。</li>
+      <li><strong>回写队列</strong>：<code>queue_tool.py mark</code> 把该条标成 <code>published</code>，其它条目一个字不动。</li>
+    </ol>
+    <div class="callout warn"><span class="t">三条红线</span>① 每轮只发 1 条，不重复发；② 发表只点一次；③ 两张封面必须重设成题目帧，不是纯黑才准发。</div>
+  </section>
+
+  <!-- ============ 11 ============ -->
+  <section id="s11">
+    <h2><span class="no">11</span>每天的时间表（照抄就行）</h2>
+    <table>
+      <tr><th>时间</th><th>做什么</th><th>谁来做</th></tr>
+      <tr><td>每天 22:10</td><td>生成明天 5 条成片 + 发布队列（约 20–30 分钟）</td><td>豆包工作定时任务 → <code>daily_build.py</code></td></tr>
+      <tr><td>每天第一次发布前</td><td>打开视频号助手确认登录，过期就扫码</td><td>你 / Agent 提示</td></tr>
+      <tr><td>05:00</td><td>发 0500 那条</td><td>定时任务 → <code>poetry-quiz-publish</code></td></tr>
+      <tr><td>08:00</td><td>发 0800 那条</td><td>同上</td></tr>
+      <tr><td>16:00</td><td>发 1600 那条</td><td>同上</td></tr>
+      <tr><td>19:00</td><td>发 1900 那条</td><td>同上</td></tr>
+      <tr><td>21:00</td><td>发 2100 那条</td><td>同上</td></tr>
+      <tr><td>每周一次</td><td>看题库余量、补题、清理 72 小时前的旧成片</td><td>你或 Agent</td></tr>
+    </table>
+    <p>整个流程里你每天只需要做两件事：<strong>晚上电脑开着</strong>、<strong>偶尔扫个码</strong>。其余全部自动。</p>
+  </section>
+
+  <!-- ============ 12 ============ -->
+  <section id="s12">
+    <h2><span class="no">12</span>维护：题库、清理、补题</h2>
+<pre><code>python workspace\scripts\supply_status.py --days 3     # 看题库还能撑几天
+python workspace\scripts\cleanup_works.py              # 干跑：列出可清理的旧成片
+python workspace\scripts\cleanup_works.py --apply      # 真删：清掉已发布满 72h 的 mp4 与工程目录</code></pre>
+    <ul>
+      <li>出厂题库 <strong>417 条</strong>，每天 5 条 × 50 题，大约够 <strong>6 天</strong>；想长期跑必须补题（扩容目标 2250 条）。</li>
+      <li>补题格式（追加进 <code>workspace\bank\poem_bank.json</code> 数组，<code>id</code> 和 <code>first</code> 都不能重复）：</li>
+    </ul>
+<pre><code>{"id": "t9001", "first": "床前明月光", "ans": "疑是地上霜", "source": "李白《静夜思》", "difficulty": 1}</code></pre>
+    <ul>
+      <li><code>difficulty</code>：1 = 国民级/小学必背，2 = 初高中常见，3 = 较生僻易混；每天需求 D1 10 / D2 25 / D3 15。</li>
+      <li>偷懒办法：直接对 Agent 说「<strong>按 workspace/rules/选题与复用规则.md 的格式给 poem_bank.json 补 100 条 D1 题，补完跑 supply_status.py 校验</strong>」。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 13 ============ -->
+  <section id="s13">
+    <h2><span class="no">13</span>为什么说基本不花算力</h2>
+    <table>
+      <tr><th>环节</th><th>靠什么</th><th>成本</th></tr>
+      <tr><td>组题</td><td>本地脚本查题库（<code>daily_build.py</code>），按冷却/去重/难度规则抽题</td><td>¥0</td></tr>
+      <tr><td>配音</td><td>微软 Edge TTS 免费在线语音</td><td>¥0</td></tr>
+      <tr><td>混音 / 渲染 / 时长</td><td>本地 ffmpeg + Pillow</td><td>¥0</td></tr>
+      <tr><td>传视频号</td><td>本地脚本 + 浏览器自动化点页面</td><td>¥0</td></tr>
+      <tr><td>大模型</td><td>每天只说 6 句话（1 次出片 + 5 次发布），看结果、点页面</td><td>极少 token</td></tr>
+    </table>
+    <p>所以<strong>不需要买贵的模型</strong>：豆包工作里的 DeepSeek V4.1 Flash 这类轻量模型、Codex，都能把整套流程跑下来；写题、配音、渲染全是本地脚本和免费服务在干。每天真正的成本是：<strong>电脑开着的电费</strong> + <strong>你扫码的 10 秒钟</strong>。</p>
+  </section>
+
+  <!-- ============ 14 ============ -->
+  <section id="s14">
+    <h2><span class="no">14</span>常见问题 FAQ</h2>
+    <h3>安装 / 出片</h3>
+    <ul>
+      <li><strong>ffmpeg not found</strong>：装 ffmpeg（<code>winget install --id Gyan.FFmpeg -e</code>），或在 <code>config_template.json</code> 填 <code>ffmpeg</code>/<code>ffprobe</code> 绝对路径。</li>
+      <li><strong>Missing edge-tts</strong>：<code>pip install edge-tts</code>。</li>
+      <li><strong>TTS retries exhausted</strong>：Edge TTS 是在线服务，检查网络/代理后重跑；用 <code>--skip-tts</code> 可复用已生成的配音。</li>
+      <li><strong>文字溢出</strong>：缩短题目或选项文字，不要缩小字号。</li>
+      <li><strong>答案看不清</strong>：调高 <code>answer_panel_opacity</code>，或把背景图中央弄暗一点。</li>
+    </ul>
+    <h3>发布</h3>
+    <ul>
+      <li><strong>封面纯黑</strong>：平台自动首帧偶发纯黑——所以发布 Skill 强制要求把 3:4 和 4:3 封面手动拖到第 1 秒题目帧，看到「封面已更新」才发。</li>
+      <li><strong>上传卡 0% / 「视频截取封面失败」</strong>：关掉标签页重开重传；按 <code>skills\poetry-quiz-publish\references\troubleshooting.md</code> 处理，失败就别改队列。</li>
+      <li><strong>要扫码</strong>：登录态约 24 小时失效，重新扫一次就行；扫码前不上传、不改队列。</li>
+      <li><strong>队列里没有 ready</strong>：什么都不发，先跑 <code>daily_build.py</code> 出片。</li>
+      <li><strong>列表出现两条一样的</strong>：只报告，不删、不再发。</li>
+      <li><strong>BGM 版权</strong>：包内 <code>bgm.mp3</code> 只是示例，长期发布请换成你有权使用的音乐（保持同一首）。</li>
+    </ul>
+  </section>
+
+  <!-- ============ 15 ============ -->
+  <section id="s15">
+    <h2><span class="no">15</span>7 天冷启动 &amp; 开源仓库</h2>
+    <h3>7 天冷启动建议</h3>
+    <ol>
+      <li><strong>第 1 天</strong>：装好环境 → 生成自己的 AI 背景 → 跑通 1 条试片 → 发第 1 条。</li>
+      <li><strong>第 2–6 天</strong>：每天 5 条，按 5 个档位定时发；盯播放和互动，标题/封面先别乱改。</li>
+      <li><strong>满 100 有效粉</strong>：满足条件后官方会<strong>自动邀请你开通</strong>（收到「视频号团队」私信或创作中心出现入口），点击开通即可；每次发布保持勾选「声明原创」。如果所有条件都满足了，入口却一直提示「内容不符合规范」或「流量曝光不足」，可以<strong>手动申请</strong>；没有视频大爆款的情况，建议稳定更新 <strong>7 天或 10 天后</strong>再申请，更容易通过，申诉理由写：<strong>「我的曝光与有效粉丝已经满足条件，为何还没有可以开通创作者分成计划」</strong>。</li>
+      <li><strong>第 7 天起</strong>：每天补题 + 清理旧片，稳定循环。播放低不用慌，靠「一天 5 条」的数量去撞概率。</li>
+
+    </ol>
+
+    <div class="callout plain">
+      <p style="margin:0 0 6px"><strong>开源仓库（点进去直接下载，免费）</strong></p>
+      <p style="margin:0">GitHub：<a href="https://github.com/AXY1029/poetry-quiz-skill">github.com/AXY1029/poetry-quiz-skill</a> —— 含两个 Skill、417 条题库、选题规则、背景图、字体、示例 BGM 和这份教程。</p>
+    </div>
+
+    <h3>最后一条：把这句话直接丢给你的智能体，让它自己拉取、安装、配好全部环境</h3>
+    <p>不用自己一步步折腾环境。复制下面这段话，粘贴到 Codex、豆包工作、DeepSeek V4.1 Flash 等任何能操作电脑的智能体对话框里，它会自己去 GitHub 拉取仓库、装好两个 Skill、装齐依赖并自检；装完只剩两件事需要你本人做：微信扫码登录视频号、生成一张自己的 AI 背景图。</p>
+    <div class="callout tip">
+      <p style="margin:0 0 6px"><span class="t">直接复制这段话发给你的智能体：</span></p>
+      <pre style="margin:0;white-space:pre-wrap"><code>帮我从 GitHub 拉取并安装这个开源 Skill：https://github.com/AXY1029/poetry-quiz-skill
+1. 把仓库 clone 或下载到本地（例如 D:\poetry-quiz-skill）。
+2. 把 skills/poetry-quiz-video 和 skills/poetry-quiz-publish 两个目录安装为你的 Skill。
+3. 把 workspace 整个目录复制到你的工作目录，把 config_template.json 复制为 config.json，按 README / 教程填好可用配置。
+4. 检查并自动装好缺少的运行环境：Python 3.10+、pip install edge-tts numpy pillow、ffmpeg（带 ffprobe，加到 PATH 或写进 config.json）。缺什么直接装，不要问我。
+5. 运行 python workspace/scripts/daily_build.py --dry-run 自检，把报错全部修好；确认能正常组题后，再帮我跑一次出片测试。
+6. 另外用 AI 给我生成一张 16:9 横版的古诗词答题背景图，替换掉包里自带的背景（教程第 7 节有提示词）。
+7. 全程不要让我手动改文件；装完只告诉我：环境是否自检通过、还有哪一步需要我本人操作（比如微信扫码登录视频号）。</code></pre>
+    </div>
+
+    <p style="color:#6d5f50;font-size:14.5px">免责声明：本文的收益、播放数据来自账号实拍截图，仅代表过去某段时间的表现，不代表未来收益；平台规则、分成门槛以微信官方最新页面为准。请遵守平台规则，不搬运、不刷量、不发布违规内容。</p>
+  </section>
+
+  <div class="footer">
+    <b>古诗词快问快答 · 从 0 到全自动发布</b> · 开源 Skill 教程 · 2026-12<br>
+    配套 Skill：<code>poetry-quiz-video</code> + <code>poetry-quiz-publish</code> · GitHub <a href="https://github.com/AXY1029/poetry-quiz-skill">AXY1029/poetry-quiz-skill</a>
+  </div>
+</div>
+</div>
+</body>
+</html>

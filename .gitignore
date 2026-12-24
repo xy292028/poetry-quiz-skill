@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# 每日出片产物（留空目录模板就行）
+workspace/20*/
+workspace/19*/
+workspace/*.mp4
+workspace/*/video_*/
+workspace/*/*.mp4
+workspace/*/publish_queue.json
+workspace/state/used.bak_*.json
+
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
