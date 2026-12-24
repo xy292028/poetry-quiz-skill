@@ -13,8 +13,6 @@
 
 > 收益与播放数据来自作者账号实拍截图，仅代表过去某段时间的表现，不构成收益承诺。请遵守平台规则，不搬运、不刷量。
 
-**微信（AI交流、社群）：xy292028**
-
 ---
 
 ## 包里有什么
@@ -49,7 +47,7 @@
 **最省事：直接把下面这段话发给你的智能体（Codex / 豆包工作 / DeepSeek V4.1 Flash 等），让它自己拉取、安装并配好全部环境：**
 
 ```text
-帮我从 GitHub 拉取并安装这个开源 Skill：https://github.com/AXY1029/poetry-quiz-skill
+帮我从 GitHub 拉取并安装这个开源 Skill：https://github.com/xy292028/poetry-quiz-skill
 1. 把仓库 clone 或下载到本地（例如 D:\poetry-quiz-skill）。
 2. 把 skills/poetry-quiz-video 和 skills/poetry-quiz-publish 两个目录安装为你的 Skill。
 3. 把 workspace 整个目录复制到你的工作目录，把 config_template.json 复制为 config.json，按 README / 教程填好可用配置。
